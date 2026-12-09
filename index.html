@@ -46,11 +46,13 @@ button.tag{border:1px solid transparent;font-family:inherit;line-height:1.4;curs
 .timetabs button.on{color:#1675d1;font-weight:650}
 .timetabs button.on::after{content:'';position:absolute;left:50%;bottom:-1px;width:26px;height:2px;border-radius:2px;background:var(--blue);transform:translateX(-50%)}
 .wheels{display:grid;grid-template-columns:1fr 1fr;height:216px;border:1px solid #eef1f5;border-radius:12px;overflow:hidden}
-.wheelcol{overflow:auto;scrollbar-width:none;padding:6px 0}
+.wheelcol{position:relative;overflow:auto;scrollbar-width:none;padding:6px 0}
 .wheelcol+.wheelcol{border-left:1px solid #f3f5f8}
 .wheelcol::-webkit-scrollbar{display:none}
 .wheelcol button{display:flex;align-items:center;justify-content:center;width:calc(100% - 20px);min-height:34px;margin:3px 10px;padding:4px 0;border-radius:8px;font-size:13px;line-height:1.4;color:#8c98a6}
 .wheelcol button.on{background:#eef5ff;color:#1675d1;font-weight:650}
+.wheelcol button:disabled{background:transparent;color:#c6ced9;opacity:1;cursor:not-allowed}
+.wheels.three{grid-template-columns:1.55fr 1fr 1fr}
 .presets{display:flex;gap:8px;margin:2px 0 0}
 .presets .chip{flex:0 0 auto;padding:7px 12px;font-size:12px;line-height:1.4}
 .timerange .presets .chip{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 11px;font-size:12px}
@@ -1046,12 +1048,89 @@ function pickupServiceRow(label,day,time,address,onTime,onAddress,onMap){return 
 function pickupServiceFields(){return [['pickup',s.pickupNeeded,'取车',s.pickupDay,s.pickupTime,s.address],['deliver',s.deliverNeeded,'送车',s.deliverDay,s.deliverTime,s.deliverAddress]].filter(([,needed])=>needed).map(([leg,,label,day,time,address])=>pickupServiceRow(label,day??s.day,time,address,leg==='pickup'?'pickupTimeModal()':'pickupArrivalModal()',`s.${leg==='pickup'?'address':'deliverAddress'}=this.value;s.${leg}Location=null`,`pickupLocationModal(null,'${leg}')`)).join('')}
 function pickupTimeModal(){pickupSlotModal('pickup')}
 function pickupArrivalModal(){pickupSlotModal('deliver')}
-function pickupSlotModal(leg,editing=false,day){
- const isPickup=leg==='pickup',target=editing?pickupRescheduleDraft:s,ref=editing?'pickupRescheduleDraft':'s';
- const d=day??target[leg+'Day']??s.day,current=!editing&&isPickup?pickupClock():target[leg+'Time'];
- const slots=isPickup?['08:30','09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00']:['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00'];
- const off=isPickup?['08:30','09:00','12:00']:['10:00','12:00','12:30'];
- modal(isPickup?'取车时间':'送车时间',`<div class="days-compact">${Array.from({length:7},(_,k)=>k+1).map(i=>{const dd=dateFor(i);return `<button class="dc ${d===i?'selected':''}" onclick="${editing?'':`s.${leg}Day=${i};render();`}pickupSlotModal('${leg}',${editing},${i})"><span>${i===1?'明天':dd.week}</span><strong>${dd.num}</strong></button>`}).join('')}</div><div class="times" style="margin-top:12px">${slots.map(v=>`<button class="tbtn ${current===v?'on':''} ${off.includes(v)?'off':''}" ${off.includes(v)?'disabled':''} onclick="${ref}.${leg}Day=${d};${ref}.${leg}Time='${v}';${editing?'pickupRescheduleModal(true)':'closeModal();render()'}">${v}</button>`).join('')}</div>`,editing?'<button class="btn secondary full" onclick="pickupRescheduleModal(true)">返回修改预约信息</button>':'');
+const PICKUP_DEMO_NOW=new Date(2026,9,19,19,35,0);
+const pickupPad=n=>String(n).padStart(2,'0');
+const pickupDayIndex=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,9,19))/86400000);
+function pickupWindow(){
+ const now=PICKUP_DEMO_NOW,t=now.getHours()*60+now.getMinutes(),mid=new Date(now);
+ mid.setHours(0,0,0,0);
+ let earliest;
+ if(t>=19*60+20){earliest=new Date(mid);earliest.setDate(earliest.getDate()+1);earliest.setHours(8,0,0,0)}
+ else if(t<=7*60+20){earliest=new Date(mid);earliest.setHours(8,0,0,0)}
+ else earliest=new Date(now.getTime()+40*60000);
+ return {earliest,latest:new Date(now.getTime()+168*3600000)};
+}
+let pickupWheel=null,pickupWheelTimer=null;
+function pickupSlotModal(leg,editing=false){
+ if(editing&&!pickupRescheduleDraft)return;
+ const target=editing?pickupRescheduleDraft:s;
+ const raw=target[leg+'Time']||(leg==='pickup'?'09:30':'17:00');
+ const [h,m]=/^\d{1,2}:\d{2}$/.test(raw)?raw.split(':').map(Number):[9,30];
+ const {earliest,latest}=pickupWindow();
+ let dt=new Date(2026,9,19+(target[leg+'Day']??s.day),h,m,0);
+ if(dt.getHours()<8)dt.setHours(8,0,0,0);
+ if(dt.getHours()>19)dt.setHours(19,0,0,0);
+ if(dt<earliest)dt=earliest;else if(dt>latest)dt=latest;
+ pickupWheel={leg,editing,day:pickupDayIndex(dt),hour:dt.getHours(),minute:dt.getMinutes()};
+ renderPickupSlotModal();
+}
+function renderPickupSlotModal(){
+ const w=pickupWheel;if(!w)return;
+ const {earliest,latest}=pickupWindow();
+ const dateOk=i=>new Date(2026,9,19+i,19,59,59)>=earliest&&new Date(2026,9,19+i,8,0,0)<=latest;
+ const hourOk=h=>new Date(2026,9,19+w.day,h,59,59)>=earliest&&new Date(2026,9,19+w.day,h,0,0)<=latest;
+ const minuteOk=m=>new Date(2026,9,19+w.day,w.hour,m,59)>=earliest&&new Date(2026,9,19+w.day,w.hour,m,0)<=latest;
+ const cell=(part,value,text,on,enabled)=>`<button type="button" class="${on?'on':''}" ${enabled?'':'disabled'} data-value="${value}" onclick="pickupWheelPick('${part}',${value})">${text}</button>`;
+ const days=Array.from({length:8},(_,i)=>{const d=new Date(2026,9,19+i);return cell('day',i,`${d.getMonth()+1}月${d.getDate()}日`,w.day===i,dateOk(i))}).join('');
+ const hours=Array.from({length:12},(_,k)=>8+k).map(h=>cell('hour',h,h+'时',w.hour===h,hourOk(h))).join('');
+ const minutes=Array.from({length:60},(_,m)=>cell('minute',m,pickupPad(m)+'分',w.minute===m,minuteOk(m))).join('');
+ const body=`<div class="wheels three"><div class="wheelcol" data-part="day" onscroll="pickupWheelScroll(this)">${days}</div><div class="wheelcol" data-part="hour" onscroll="pickupWheelScroll(this)">${hours}</div><div class="wheelcol" data-part="minute" onscroll="pickupWheelScroll(this)">${minutes}</div></div>`;
+ const footer=`<div class="modal-actions">${w.editing?'<button class="btn secondary" type="button" onclick="pickupWheel=null;pickupRescheduleModal(true)">返回</button>':''}<button class="btn" type="button" onclick="confirmPickupSlot()">确认</button></div>`;
+ modal(w.leg==='pickup'?'取车时间':'送车时间',body,footer);
+ setTimeout(()=>{document.querySelectorAll('#overlay .wheelcol').forEach(col=>{const on=col.querySelector('button.on');if(on)col.scrollTop=on.offsetTop+on.offsetHeight/2-col.clientHeight/2})},0);
+}
+function pickupWheelPick(part,value){
+ const w=pickupWheel;if(!w)return;
+ let dt=new Date(2026,9,19+w.day,w.hour,w.minute,0);
+ if(part==='day')dt=new Date(2026,9,19+value,w.hour,w.minute,0);
+ else if(part==='hour')dt.setHours(value);
+ else dt.setMinutes(value);
+ if(dt.getHours()<8)dt.setHours(8,0,0,0);
+ if(dt.getHours()>19)dt.setHours(19,0,0,0);
+ const {earliest,latest}=pickupWindow();
+ if(dt<earliest)dt=earliest;else if(dt>latest)dt=latest;
+ w.day=pickupDayIndex(dt);w.hour=dt.getHours();w.minute=dt.getMinutes();
+ renderPickupSlotModal();
+}
+function pickupWheelScroll(col){
+ clearTimeout(pickupWheelTimer);
+ pickupWheelTimer=setTimeout(()=>{
+  if(!pickupWheel||!col.isConnected)return;
+  const part=col.dataset.part,center=col.scrollTop+col.clientHeight/2;
+  let best=null,dist=Infinity;
+  col.querySelectorAll('button:not(:disabled)').forEach(b=>{const c=b.offsetTop+b.offsetHeight/2,d=Math.abs(c-center);if(d<dist){dist=d;best=b}});
+  if(!best)return;
+  const value=+best.dataset.value;
+  if(pickupWheel[part]===value)return;
+  pickupWheelPick(part,value);
+ },160);
+}
+function confirmPickupSlot(){
+ const w=pickupWheel;if(!w)return;
+ const {earliest,latest}=pickupWindow();
+ const dt=new Date(2026,9,19+w.day,w.hour,w.minute,0);
+ if(dt<earliest||dt>latest)return toast('请选择可选时间');
+ const target=w.editing?pickupRescheduleDraft:s,time=pickupPad(w.hour)+':'+pickupPad(w.minute);
+ if(pickupServiceChoice()==='both'){
+  const other=w.leg==='pickup'?'deliver':'pickup',oDay=target[other+'Day']??s.day,oTime=target[other+'Time'];
+  if(/^\d{1,2}:\d{2}$/.test(oTime||'')){
+   const [oh,om]=oTime.split(':').map(Number),otherTime=new Date(2026,9,19+oDay,oh,om,0).getTime();
+   if((w.leg==='pickup'&&dt.getTime()>=otherTime)||(w.leg==='deliver'&&dt.getTime()<=otherTime))return toast('取车时间不能大于等于送车时间');
+  }
+ }
+ target[w.leg+'Day']=w.day;target[w.leg+'Time']=time;
+ const editing=w.editing;pickupWheel=null;
+ if(editing)pickupRescheduleModal(true);else{closeModal();render()}
 }
 function bookingTimeModal(){const slots=['09:00–10:00','10:00–11:00','11:00–12:00','13:00–14:00','14:00–15:00','15:00–16:00'];modal('选择预约时间',`<div class="days-compact">${Array.from({length:7},(_,i)=>i+1).map(i=>{const d=dateFor(i);return `<button class="dc ${s.day===i?'selected':''}" ${i===7?'disabled':''} onclick="s.day=${i};render();bookingTimeModal()"><span>${i===1?'明天':d.week}</span><strong>${d.num}</strong></button>`}).join('')}</div><div class="slots-compact">${slots.map((v,i)=>`<button class="slot2 ${s.slot===v?'selected':''}" ${i===2||s.day===7?'disabled':''} onclick="s.slot='${v}';render();bookingTimeModal()">${v}<small>${s.day===7?'当日休息':i===2?'已约满':'余'+(i===1?2:4)+'个 · '+Math.max(baseRate(),SLOT_RATES[v]||baseRate())*10+'折'}</small></button>`).join('')}</div><div class="timehint">${s.day===7?'当日休息，请选择其他日期':'已选 '+s.slot+' · 工时'+rate()*10+'折，工时费立减 '+money(costs().discount)+'。折扣以实际进店开单时间为准。'}</div>`,`<button class="btn full" onclick="closeModal()">完成</button>`)}
 function bookingStorePage(){s.storeFrom='booking';go('store')}
