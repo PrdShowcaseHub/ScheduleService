@@ -209,16 +209,13 @@ button.tag{border:1px solid transparent;font-family:inherit;line-height:1.4;curs
 .agent-booking-fields .field{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:6px;margin:0;padding:3px 0;border:0}
 .agent-booking-fields .field label{font-size:12px;margin:0}
 .agent-booking-fields .field input{min-width:0;width:100%;height:34px;font-size:12px;padding:4px 7px;border:0;border-radius:8px;background:#f6f8fb}
-.vehicle-switch-option,.vehicle-switch-entry{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border-radius:8px;padding:6px 10px}
+.vehicle-switch-option{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border-radius:8px;padding:6px 10px}
 .vehicle-switch-option{background:#f6f8fa;border:1px solid transparent}
 .vehicle-switch-option[aria-pressed="true"]{background:#eff6ff;border-color:#d5e6fc}
 .vehicle-switch-option strong{display:block;font-size:12px;line-height:1.5}
 .vehicle-switch-option .tiny{display:block;line-height:1.4}
 .vehicle-switch-check{flex-shrink:0;color:#2677cb;font-size:13px}
-.vehicle-switch-actions{margin-top:14px}
-.vehicle-switch-entry{font-size:12px;font-weight:500}
-.vehicle-switch-option:hover,.vehicle-switch-entry:hover{background:#edf4fc}
-.vehicle-switch-arrow{width:6px;height:6px;flex-shrink:0;margin-right:3px;border-top:1.5px solid #788da5;border-right:1.5px solid #788da5;transform:rotate(45deg)}
+.vehicle-switch-option:hover{background:#edf4fc}
 .recdesc--urgent{display:flex;align-items:center;gap:4px;color:#d93a2b;font-weight:500}
 .recdesc-warning{display:grid;place-items:center;flex:none;width:12px;height:12px;border-radius:50%;background:#fdecea;font:700 9px/1 sans-serif}
 .recdesc-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -1047,7 +1044,7 @@ function vehicleShort(){if(!s.plate)return '未选择车辆';if(s.vehicle===0)re
 function pickVehicle(v){chooseVehicle(v);closeModal()}
 function vehicleSwitchModal(){
  const vehicles=[['渝A·Q7268','长安启源 A07 2025款'],['渝B·D3186','长安启源 A05 2025款']];
- modal('切换车辆',`<div class="vehicle-switch-list">${vehicles.map(([plate,model],v)=>`<button type="button" class="vehicle-switch-option" aria-pressed="${s.vehicle===v}" onclick="pickVehicle(${v})"><span><strong>${plate}</strong><span class="tiny">${model}</span></span>${s.vehicle===v?'<span class="vehicle-switch-check" aria-hidden="true">✓</span>':''}</button>`).join('')}</div><div class="vehicle-switch-actions"><button type="button" class="vehicle-switch-entry" onclick="closeModal();openAgent()">代人送修<span class="vehicle-switch-arrow" aria-hidden="true"></span></button></div>`)
+ modal('切换车辆',`<div class="vehicle-switch-list">${vehicles.map(([plate,model],v)=>`<button type="button" class="vehicle-switch-option" aria-pressed="${s.vehicle===v}" onclick="pickVehicle(${v})"><span><strong>${plate}</strong><span class="tiny">${model}</span></span>${s.vehicle===v?'<span class="vehicle-switch-check" aria-hidden="true">✓</span>':''}</button>`).join('')}</div>`)
 }
 function ensureService(){const caps=capIds(s.store);const kept=s.service.filter(x=>caps.includes(x));if(kept.length){if(kept.length!==s.service.length){s.service=kept;s.fault='';s.parts=[];s.partFocus=''}return false}const fallback=caps[0];s.service=fallback?[fallback]:[];s.fault='';s.parts=[];s.partFocus='';return true}
 function vehicleNext(){if(!s.plate.trim())return toast('请先选择服务车辆');if(!noProfile()&&(!s.mileage||+s.mileage<0))return toast('请补充有效行驶里程');ensureStore();if(ensureService())toast('已按推荐门店的维保能力调整可预约类型');go('booking')}
