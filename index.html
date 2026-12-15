@@ -429,10 +429,10 @@ const vehicleName=()=>s.vehicle===0?'长安启源 A07 2025款':s.vehicle===1?'�
 const noProfile=()=>s.vehicle===2||s.vehicle===3;
 const orderStatus=()=>s.cancelled?{text:'已取消',cls:'gray'}:s.reviewed?{text:'已完成',cls:'gray'}:s.delivered?{text:'待评价',cls:'orange'}:s.stage>=1?{text:'服务中',cls:''}:{text:'待服务',cls:'green'};
 const maintenanceHistory=[
- {date:'2026.04.19',store:'两江服务中心',mileage:'16,650',amount:328,service:['inspect'],items:'检测',parts:'本次未更换配件',result:'底盘与制动系统正常，建议6个月后按手册检查',mode:'pickup',home:'重庆市渝北区金开大道1888号',driver:'刘师傅',pickupAt:'08:36',arriveAt:'09:04',departAt:'14:52',deliverAt:'15:26',pickupKm:'6.2 km',pickupMin:'28分钟',deliveryKm:'6.4 km',deliveryMin:'34分钟'},
- {date:'2025.10.18',store:'两江服务中心',mileage:'12,000',amount:398,service:['maint'],items:'保养',parts:'空调滤芯 × 1',result:'空调出风正常，底盘与制动检查无异常',mode:'pickup',home:'重庆市渝北区金开大道1888号',driver:'陈师傅',pickupAt:'09:06',arriveAt:'09:33',departAt:'16:10',deliverAt:'16:44',pickupKm:'6.2 km',pickupMin:'27分钟',deliveryKm:'6.4 km',deliveryMin:'34分钟'},
- {date:'2025.05.11',store:'渝北服务中心',mileage:'7,820',amount:180,service:['repair'],items:'维修',parts:'本次未更换配件',result:'定位参数已调整，建议定期检查胎压与轮胎磨损'},
- {date:'2024.11.20',store:'两江服务中心',mileage:'3,080',amount:0,service:['maint'],items:'保养',parts:'本次未更换配件',result:'各项检查正常，首保权益已核销'}
+ {no:'YY202604190032',date:'2026.04.19',store:'两江服务中心',mileage:'16,650',amount:328,service:['inspect'],items:'检测',parts:'本次未更换配件',result:'底盘与制动系统正常，建议6个月后按手册检查',mode:'pickup',home:'重庆市渝北区金开大道1888号',driver:'刘师傅',pickupAt:'08:36',arriveAt:'09:04',departAt:'14:52',deliverAt:'15:26',pickupKm:'6.2 km',pickupMin:'28分钟',deliveryKm:'6.4 km',deliveryMin:'34分钟'},
+ {no:'YY202510180056',date:'2025.10.18',store:'两江服务中心',mileage:'12,000',amount:398,service:['maint'],items:'保养',parts:'空调滤芯 × 1',result:'空调出风正常，底盘与制动检查无异常',mode:'pickup',home:'重庆市渝北区金开大道1888号',driver:'陈师傅',pickupAt:'09:06',arriveAt:'09:33',departAt:'16:10',deliverAt:'16:44',pickupKm:'6.2 km',pickupMin:'27分钟',deliveryKm:'6.4 km',deliveryMin:'34分钟'},
+ {no:'YY202505110021',date:'2025.05.11',store:'渝北服务中心',mileage:'7,820',amount:180,service:['repair'],items:'维修',parts:'本次未更换配件',result:'定位参数已调整，建议定期检查胎压与轮胎磨损'},
+ {no:'YY202411200018',date:'2024.11.20',store:'两江服务中心',mileage:'3,080',amount:0,service:['maint'],items:'保养',parts:'本次未更换配件',result:'各项检查正常，首保权益已核销'}
 ];
 const inspectionCategories=['急需处理','建议处理','注意观察','状态良好'];
 const inspectionItems=[
@@ -456,7 +456,27 @@ const demoOrders=[
  {tab:2,status:'取车中',cls:'',no:'YY202610200102',service:['repair'],items:'维修',when:'2026.10.21（周三） 13:00–14:00',store:'两江服务中心',mode:'上门取送车',advisor:'陈悦',amount:320,home:'重庆市渝北区金开大道 18 号 2 栋',driver:'刘师傅',driverPhone:'138****6021',pickupAt:'13:20',pickupCode:'482961',note:'司机已出发前往取车点，预计 13:20 到达，取车后进站施工'},
  {tab:3,status:'待评价',cls:'orange',no:'YY202610180066',service:['maint','inspect'],items:'保养、检测',when:'2026.10.18（周日） 14:00–15:00',store:'渝北服务中心',mode:'上门取送车',advisor:'陈悦',amount:398,home:'重庆市渝北区金开大道 18 号 2 栋',driver:'陈师傅',pickupAt:'13:36',arriveAt:'14:04',departAt:'15:32',deliverAt:'16:06',pickupKm:'6.2 km',pickupMin:'28分钟',deliveryKm:'6.4 km',deliveryMin:'34分钟',note:'车辆已完成交付，可评价本次服务'}
 ];let demoReviewIdx=null;
-function demoOrderCard(i){const d=demoOrders[i];const status=d.cancelled?'已取消':d.status;const statusClass=d.cancelled?'is-cancelled':({'待服务':'is-booked','待确认费用':'is-pending','服务中':'is-active','取车中':'is-pickup','待评价':'is-review','已完成':'is-complete'})[status]||'';return `<div class="card demo-order-card" onclick="demoOrderModal(${i})"><div class="demo-order-head"><span class="tiny">${d.no}</span><span class="demo-order-status ${statusClass}">${status}</span></div><h3 class="demo-order-title">${esc(demoOrderTitle(d))}</h3><div class="demo-order-meta"><span class="demo-order-date">${icon('calendar')}<span>${esc(d.when.replace(/（[^）]*）/,''))}</span></span><div class="demo-order-place"><span>${icon('pin')}${esc(d.store)}</span><span class="demo-order-mode">${esc(d.mode)}</span></div></div><div class="demo-order-foot"><span>${esc(d.cancelled?'预约已取消，您可以重新选择时间预约。':d.note)}</span>${d.tab===3?(d.reviewed?'<span class="tiny">已评价</span>':`<button class="textbtn" onclick="event.stopPropagation();demoReview(${i})">去评价 ›</button>`):d.status==='待确认费用'?`<button class="textbtn" onclick="event.stopPropagation();demoFeeModal(${i})">确认费用 ›</button>`:''}</div></div>`}
+function orderCard({no='', status, title, time, store, mode, open, action='', nonOwner=false}){
+  const statusClass={'待服务':'is-booked','待确认费用':'is-pending','服务中':'is-active','取车中':'is-pickup','待评价':'is-review','已完成':'is-complete','已取消':'is-cancelled'}[status];
+  const tag=nonOwner?'button':'div';
+  return `<${tag} class="card demo-order-card${nonOwner?' non-owner-order':''}" ${nonOwner?'type="button" ':''}onclick="${open}">
+    <div class="demo-order-head"><span class="tiny">${esc(no)}</span><span class="demo-order-status ${statusClass}">${esc(status)}</span></div>
+    <h3 class="demo-order-title">${esc(title)}</h3>
+    <div class="demo-order-meta">
+      <span class="demo-order-date">${icon('calendar')}<span>${esc(time.replace(/（[^）]*）/,''))}</span></span>
+      <div class="demo-order-place"><span>${icon('pin')}${esc(store)}</span><span class="demo-order-mode">${esc(mode)}</span></div>
+    </div>
+    ${action?`<div class="demo-order-foot">${action}</div>`:''}
+  </${tag}>`;
+}
+function demoOrderCard(i){
+  const d=demoOrders[i];
+  const status=d.cancelled?'已取消':d.reviewed?'已完成':d.status;
+  let action='';
+  if(status==='待评价')action=`<button class="textbtn" onclick="event.stopPropagation();demoReview(${i})">去评价 ›</button>`;
+  if(status==='待确认费用')action=`<button class="textbtn" onclick="event.stopPropagation();demoFeeModal(${i})">确认费用 ›</button>`;
+  return orderCard({no:d.no,status,title:demoOrderTitle(d),time:d.when,store:d.store,mode:d.mode,open:`demoOrderModal(${i})`,action});
+}
 function orderEstimate(){const c=costs();const rows=[line('材料费',money(c.material)),line('工时费',money(c.labor))];if(s.mode!=='pickup'&&c.discount)rows.push(line(`预约工时${rate()*10}折`,'<span style="color:var(--green)">−'+money(c.discount)+'</span>'));if(s.addon)rows.push(line('空调杀菌增值服务',money(c.addon)));if(s.mode==='pickup')rows.push(line('取送车权益',`本次消耗 ${c.pickupUsed} 次`));if(c.pkg)rows.push(line('权益套餐 · 保养5次卡',money(c.pkg)));if(c.coupon)rows.push(line('维保优惠券',`<span style="color:var(--green)">−${money(c.coupon)}</span>`));rows.push(line('预估合计',`<b>${money(c.total)}</b>`));return `<div class="card"><h3>费用明细</h3>${rows.join('')}<div class="tiny" style="margin-top:10px">预约提交后费用明细已锁定；检测维修、钣喷项目另行报价，经您确认后施工。</div></div>`}
 function currentOrderModal(){if(s.pickupOnly){const order=s.orderPickupService,st=orderStatus();return modal('订单详情',`${line('订单编号','YY202610190086')}${line('服务门店',esc(stores[order.store].short))}${line('取送车联系人',esc(order.contact)+' / '+esc(maskPhone(order.phone)))}${pickupServiceSummary(order)}${currentKeySection()}${line('取送车轨迹',!s.cancelled&&(s.stage>0||s.delivered)?`<button class="textbtn" type="button" style="padding:0" onclick="trackModal('${order.direction==='deliver'?'delivery':'pickup'}')">查看轨迹 ›</button>`:'暂无轨迹')}`, `${!s.cancelled&&!s.delivered&&s.stage===0?`<button class="btn full" onclick="pickupRescheduleModal()">修改预约</button><button class="btn secondary full" onclick="cancelBooking()">取消预约</button>`:''}`,'',st)}const st=orderStatus();modal('订单详情',`<h3 style="margin-top:12px">${bookingName()}</h3>${line('订单编号','YY202610190086')}${line('预约时间',when())}${line('服务门店',`<button class="textbtn" style="padding:0" onclick="closeModal();s.guideStore=s.store;go('guide')">${esc(stores[s.store].short)} ›</button>`)}${line('服务方式',s.mode==='pickup'?'上门取送车':'自行到店')}${line('服务顾问',esc(s.advisor))}${line('服务联系人',esc(s.contact)+' / '+esc(s.phone))}${s.mode==='pickup'?pickupServiceSummary(s.orderPickupService||pickupServiceRecord()):''}${currentKeySection()}${currentServiceTimeline()}`,`${!s.cancelled&&s.stage===0?`<button class="btn full" onclick="bookingRescheduleModal()">修改预约</button><button class="btn secondary full" onclick="cancelBooking()">取消预约</button>`:''}`,'',st)}
 function currentKeyActive(){return !!(s.booked&&!s.cancelled&&!s.delivered&&s.orderPickupService)}
@@ -619,7 +639,7 @@ function homeProgressCard(){
  return `<div class="home-progress" role="button" tabindex="0" aria-label="查看订单进度：${esc(demoOrderTitle(d))}" onclick="demoOrderModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();demoOrderModal(${idx})}"><div class="hp-head"><strong>服务进度</strong><button type="button" class="hp-store" onclick="event.stopPropagation();s.guideStore=${storeIdx<0?0:storeIdx};go('guide')" aria-label="查看门店详情">${icon('pin')}<span>${esc(store.short)} · ${esc(store.distance)} km</span></button></div>${curDesc?`<div class="hp-current">${esc(curDesc)}</div>`:''}<div class="hp-scroll"><div class="hp-steps">${steps.map(([time,title],p)=>`<div class="hp-step ${p<pos?'done':p===pos?'current':''}"><span class="hp-dot">${p===pos?icon('car'):''}</span><strong>${esc(title)}</strong><b>${p<pos&&time?time:''}</b></div>`).join('')}</div></div>${curCode}</div>`;
 }
 function demoReview(i){demoReviewIdx=i;s.reviewed=false;go('review')}
-function demoOrderModal(i){const d=demoOrders[i];const storeIndex=stores.findIndex(x=>x.short===d.store||x.name===d.store);const status=d.cancelled?'已取消':d.status;const fee=d.feeItems?d.feeItems.map(x=>line(x[0],x[1])).join('')+(d.status==='待确认费用'?'<div class="notice warm">检测发现新增维修项目，需您确认费用后才会继续施工。</div>':''):'';modal('订单详情',`<h3 style="margin-top:12px">${esc(demoOrderTitle(d))}</h3>${line('订单编号',d.no)}${line('预约时间',d.when)}${line('服务门店',storeIndex>=0?`<button class="textbtn" style="padding:0" onclick="closeModal();s.guideStore=${storeIndex};go('guide')">${esc(d.store)} ›</button>`:esc(d.store))}${line('服务方式',d.mode)}${line('服务顾问',d.advisor)}${line('服务项目',esc(d.items))}${d.mode==='上门取送车'&&!d.cancelled?line('取送车轨迹',`<button class="textbtn" style="padding:0" onclick="demoTrackModal(${i})">查看 ›</button>`):''}${d.feeItems?fee:line('预计费用',money(d.amount))}${demoServiceTimeline(d)}`,d.status==='待确认费用'?`<button class="btn full" onclick="demoFeeModal(${i})">确认维修费用</button>`:d.status==='服务中'?'':d.tab===1&&!d.cancelled?`<button class="btn full" onclick="demoRescheduleModal(${i})">修改预约</button><button class="btn secondary full" onclick="demoCancelBooking(${i})">取消预约</button>`:d.tab===3&&!d.reviewed?`<button class="btn full" onclick="closeModal();demoReview(${i})">去评价</button>`:'','',{text:status,cls:d.cancelled?'gray':d.cls})}
+function demoOrderModal(i){const d=demoOrders[i];const storeIndex=stores.findIndex(x=>x.short===d.store||x.name===d.store);const status=d.cancelled?'已取消':d.status;const fee=d.feeItems?d.feeItems.map(x=>line(x[0],x[1])).join('')+(d.status==='待确认费用'?'<div class="notice warm">检测发现新增维修项目，需您确认费用后才会继续施工。</div>':''):'';modal('订单详情',`<h3 style="margin-top:12px">${esc(demoOrderTitle(d))}</h3>${line('订单编号',d.no)}${line('预约时间',d.when)}${line('服务门店',storeIndex>=0?`<button class="textbtn" style="padding:0" onclick="closeModal();s.guideStore=${storeIndex};go('guide')">${esc(d.store)} ›</button>`:esc(d.store))}${line('服务方式',d.mode)}${line('服务顾问',d.advisor)}${line('服务项目',esc(d.items))}${d.mode==='上门取送车'&&!d.cancelled?line('取送车轨迹',`<button class="textbtn" style="padding:0" onclick="demoTrackModal(${i})">查看 ›</button>`):''}${fee}${demoServiceTimeline(d)}`,d.status==='待确认费用'?`<button class="btn full" onclick="demoFeeModal(${i})">确认维修费用</button>`:d.status==='服务中'?'':d.tab===1&&!d.cancelled?`<button class="btn full" onclick="demoRescheduleModal(${i})">修改预约</button><button class="btn secondary full" onclick="demoCancelBooking(${i})">取消预约</button>`:d.tab===3&&!d.reviewed?`<button class="btn full" onclick="closeModal();demoReview(${i})">去评价</button>`:'','',{text:status,cls:d.cancelled?'gray':d.cls})}
 function demoFeeModal(i){const d=demoOrders[i];modal('确认维修费用',`<p class="muted">检测已完成，以下为本次新增维修项目和费用明细。确认后门店才会安排施工。</p>${d.feeItems.map(x=>line(x[0],x[1])).join('')}${line('本次预计合计',`<b>${money(d.amount)}</b>`)}<p class="tiny">如暂不确认，车辆将保持待处理状态，不会执行新增维修项目。</p>` ,`<button class="btn full" onclick="confirmDemoFee(${i})">确认费用并开始维修</button><button class="btn secondary full" onclick="closeModal()">暂不确认</button>`)}
 function confirmDemoFee(i){const d=demoOrders[i];d.status='服务中';d.cls='';d.note='维修费用已确认，车辆正在施工中，预计 15:30 完工交付';closeModal();render();toast('维修费用已确认，车辆已进入服务中')}
 function demoWorkshopModal(i){const d=demoOrders[i];modal('透明车间 · '+d.store,`<div class="workvisual"><div class="lift">${car()}</div><div><b>02号工位</b><p>技师 王建 · 机电维修资质</p><p>作业状态：服务中</p></div></div><div class="card"><div class="flex"><h3>当前进度</h3><span class="tag orange">服务中</span></div>${line('已确认项目','制动系统深度养护、前轮轮胎换位')}${line('预计完成','15:30')}</div>`,`<button class="btn secondary full" onclick="closeModal()">关闭透明车间</button>`)}
@@ -896,8 +916,7 @@ case 'nonOwner':
 case 'nonOwnerHistory': {
   const cards=nonOwnerOrders.map((order,i)=>{
     if((s.orderTab&&s.orderTab!==order.status)||!orderRangeMatch(order.when))return '';
-    const status=orderStatusLabels[order.status],statusClass=order.status===1?'is-booked':'is-complete';
-    return `<button class="card demo-order-card non-owner-order" type="button" onclick="nonOwnerOrderModal(${i})"><div class="demo-order-head"><span class="tiny">${esc(order.id)}</span><span class="demo-order-status ${statusClass}">${status}</span></div><h3 class="demo-order-title">${esc(order.items||order.name)}</h3><div class="demo-order-meta"><span class="demo-order-date">${icon('calendar')}<span>${esc(order.when)}</span></span><div class="demo-order-place"><span>${icon('pin')}${esc(order.store)}</span><span class="demo-order-mode">自行到店</span></div></div><div class="demo-order-foot"><span>${esc(order.plate)} · ${esc(order.contact)}${order.sample?' · 示例':''}</span></div></button>`;
+    return orderCard({no:order.id,status:orderStatusLabels[order.status],title:order.items||order.name,time:order.when,store:order.store,mode:'自行到店',open:`nonOwnerOrderModal(${i})`,nonOwner:true});
   }).join('');
   html=orderRangeChips()+(cards||'<div class="card muted">暂无符合条件的预约记录</div>');
   break;
@@ -953,16 +972,27 @@ case 'orders':{
   const showCurrent=active&&(!tab||tab===currentTab)&&orderRangeMatch(currentOrderDate());
   let body='';
   if(showCurrent){
-    const {text,cls}=orderStatus();
-    const head=`<div class="flex"><span class="tag ${cls}">${text}</span><span class="tiny">YY202610190086</span></div>`;
-    body=pickup?`<div class="card" style="cursor:pointer" onclick="currentOrderModal()">${head}<div style="display:flex;align-items:baseline;gap:8px;margin:10px 0 4px"><h3 style="margin:0;flex-shrink:0">取送车服务</h3><p class="muted" style="margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(stores[order.store].short)}</p></div>${pickupServiceSummary(order,true)}</div>`:`<div class="card" style="cursor:pointer" onclick="currentOrderModal()">${head}<h3 style="margin:10px 0 4px">${bookingName()}</h3><p class="muted">${when()} · ${stores[s.store].short}</p>${line('服务方式',s.mode==='pickup'?'上门取送车':'自行到店')}${s.mode==='pickup'?pickupServiceSummary(order||pickupServiceRecord()):''}${s.stage===0?'':`<div class="flex" style="margin-top:12px" onclick="event.stopPropagation()">${s.delivered&&!s.reviewed?`<button class="btn small" onclick="go('review')">去评价</button>`:`<button class="btn small" onclick="go('${s.reviewed?'records':s.amountConfirmed?'orders':s.stage>=3?'workshop':s.mode==='pickup'?'driver':'workorder'}')">${s.reviewed?'查看档案':'查看进度'}</button>`}</div>`}</div>`;
+    const {text:status}=orderStatus();
+    let action='';
+    if(!pickup&&s.stage>0){
+      const destination=s.reviewed?'records':s.delivered?'review':s.amountConfirmed?'orders':s.stage>=3?'workshop':s.mode==='pickup'?'driver':'workorder';
+      const label=s.reviewed?'查看档案':s.delivered?'去评价':'查看进度';
+      action=`<button class="textbtn" onclick="event.stopPropagation();go('${destination}')">${label} ›</button>`;
+    }
+    body=orderCard({
+      no:'YY202610190086',status,title:pickup?'取送车服务':bookingName(),
+      time:`${currentOrderDate()} ${pickup?(order.pickupTime??order.deliverTime):s.slot}`,
+      store:stores[pickup?order.store:s.store].short,
+      mode:pickup?PICKUP_SERVICE_LABELS[order.direction]:s.mode==='pickup'?'上门取送车':'自行到店',
+      open:'currentOrderModal()',action
+    });
   }
   if(!pickup){
     if(!(tab?showCurrent:active))body+=demoOrders.map((d,i)=>{
       const matchesStatus=!tab||(!d.cancelled&&d.tab===tab&&(tab!==3||!d.reviewed));
       return matchesStatus&&orderRangeMatch(d.when)?demoOrderCard(i):'';
     }).join('');
-    if(!tab&&!noProfile())body+=maintenanceHistory.map((r,i)=>orderRangeMatch(r.date)?`<div class="card demo-order-card" onclick="historyRecordModal(${i})"><div class="demo-order-head"><span class="tiny">${r.date}</span><span class="demo-order-status is-complete">已完成</span></div><h3 class="demo-order-title">${esc(historyTitle(r))}</h3><div class="demo-order-meta"><div class="demo-order-place"><span>${esc(r.store)} · ${r.mileage} km</span><span class="demo-order-mode">${r.mode==='pickup'?'上门取送车':'自行到店'}</span></div></div><div class="demo-order-foot"><span>服务金额 ${money(r.amount)}</span></div></div>`:'').join('');
+    if(!tab&&!noProfile())body+=maintenanceHistory.map((r,i)=>orderRangeMatch(r.date)?orderCard({no:r.no,status:'已完成',title:historyTitle(r),time:r.date,store:r.store,mode:r.mode==='pickup'?'上门取送车':'自行到店',open:`historyRecordModal(${i})`}):'').join('');
   }
   const empty=(title,description,button='')=>`<div class="card center" style="padding:34px 20px"><span class="iconbox" style="margin:auto">${icon('calendar')}</span><h3 style="margin-top:13px">${title}</h3><p class="muted">${description}</p>${button}</div>`;
   if(!s.plate)body=empty('暂无订单','选择车辆后，可查看对应的预约与服务订单。','<button class="btn small" style="margin-top:14px" onclick="s.bindMode=null;go(\'vehicle\')">选择车辆</button>');
