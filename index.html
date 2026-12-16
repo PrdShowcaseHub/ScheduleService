@@ -510,6 +510,7 @@ function chooseCurrentKey(type,changing=false){
  if(!currentKeyActive()||!['physical','bluetooth'].includes(type))return;
  const key=currentKeyState();if(key.type===type){changing?currentOrderModal():closeModal();return toast('当前已使用该交付方式')}
  key.type=type;key.autoAuthorize=null;key.shared={};
+ render();
  if(type==='physical'){changing?currentOrderModal():closeModal();toast(changing?'已更换为实体钥匙，原授权已取消':'已选择实体钥匙，请交接给本次服务司机');return}
  currentKeyAuthorizationModal(changing);
 }
@@ -1033,7 +1034,7 @@ case 'orders':{
       no:'YY202610190086',status,title:pickup?PICKUP_SERVICE_LABELS[order.direction]:bookingName(),
       time:`${currentOrderDate()} ${pickup?(order.pickupTime??order.deliverTime):s.slot}`,
       store:stores[pickup?order.store:s.store].short,
-      mode:pickup?'':s.mode==='pickup'?'上门取送车':'自行到店',
+      mode:pickup?({physical:'实体钥匙',bluetooth:'蓝牙钥匙'}[order.keyHandover?.type]||'待选择钥匙'):s.mode==='pickup'?'上门取送车':'自行到店',
       open:'currentOrderModal()',action
     });
   }
