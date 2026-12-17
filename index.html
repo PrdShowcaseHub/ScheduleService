@@ -487,7 +487,7 @@ function demoOrderCard(i){
 function maintenanceDetailFields(order){
  const storeIndex=stores.findIndex(store=>store.short===order.store||store.name===order.store);
  const store=storeIndex>=0?`<button class="textbtn" style="padding:0" onclick="closeModal();s.guideStore=${storeIndex};go('guide')">${esc(order.store)} ›</button>`:esc(order.store);
- const fields=[['订单编号',esc(order.no)],['服务车辆',esc(s.plate)+' · '+vehicleName()],['服务时间',esc(order.when||order.date)],['服务门店',store],['服务方式',order.pickup?'上门取送车':'自行到店'],['服务项目',esc(order.items)]];
+ const fields=[['订单编号',esc(order.no)],['服务时间',esc(order.when||order.date)],['服务门店',store],['服务方式',order.pickup?'上门取送车':'自行到店'],['服务项目',esc(order.items)]];
  let details=fields.map(([label,value])=>line(label,value)).join('');
  if(order.pickup){
   const pickup=order.pickup;
